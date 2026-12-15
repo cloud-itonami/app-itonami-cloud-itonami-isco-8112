@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-8112
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.mineralplantcoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-8112")
+  (:iri-base "https://itonami.cloud/ns/mineral-plant-coordination#")
+
+  (class :mineral-plant-coordination/CrewMember
+    (:extends [:kotoba/Resource])
+    (:implements [:mineral-plant-coordination/DomainGovernedArtifact])
+    (:primary-key :mineral-plant-coordination/entityId)
+    (:required [:mineral-plant-coordination/entityId :mineral-plant-coordination/shogunId :mineral-plant-coordination/roleCode :mineral-plant-coordination/shiftStart :mineral-plant-coordination/shiftEnd :mineral-plant-coordination/safetyCertified])
+    (:invariant "Every processing task assignment and supply dispatch must pass through the governor gate before commit; the governor may approve, reject, es")
+    (:meaning "governor"))
+
+  (class :mineral-plant-coordination/ProcessingTask
+    (:extends [:kotoba/Resource])
+    (:implements [:mineral-plant-coordination/DomainGovernedArtifact])
+    (:primary-key :mineral-plant-coordination/entityId)
+    (:required [:mineral-plant-coordination/entityId :mineral-plant-coordination/taskType :mineral-plant-coordination/plannedStart :mineral-plant-coordination/plannedEnd :mineral-plant-coordination/throughputRate :mineral-plant-coordination/completed])
+    (:invariant "The actor follows the state-graph pipeline :intake -> :advise -> :govern -> :decide -> :commit with an :request-approval branch on escalatio")
+    (:meaning "actor"))
+
+  (class :mineral-plant-coordination/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:mineral-plant-coordination/DomainGovernedArtifact])
+    (:primary-key :mineral-plant-coordination/entityId)
+    (:required [:mineral-plant-coordination/entityId :mineral-plant-coordination/orderDirection :mineral-plant-coordination/materialGrade :mineral-plant-coordination/quantityTonnes :mineral-plant-coordination/dispatchedAt :mineral-plant-coordination/logisticsStatus])
+    (:invariant "The advisor produces a recommendation before the governor gate; it must not bypass the governor or directly commit state changes.")
+    (:meaning "advisor"))
+
+  (class :mineral-plant-coordination/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:mineral-plant-coordination/DomainGovernedArtifact])
+    (:primary-key :mineral-plant-coordination/entityId)
+    (:required [:mineral-plant-coordination/entityId :mineral-plant-coordination/decisionCode :mineral-plant-coordination/governorId :mineral-plant-coordination/decidedAt :mineral-plant-coordination/rationale :mineral-plant-coordination/escalated])
+    (:invariant "A crew member without a current safety certification (safetyCertified = false) must not be assigned to any processing task in an active zone")
+    (:meaning "invariant"))
+
+  (class :mineral-plant-coordination/PlantZone
+    (:extends [:kotoba/Resource])
+    (:implements [:mineral-plant-coordination/DomainGovernedArtifact])
+    (:primary-key :mineral-plant-coordination/entityId)
+    (:required [:mineral-plant-coordination/entityId :mineral-plant-coordination/zoneName :mineral-plant-coordination/zoneType :mineral-plant-coordination/capacityTonnes :mineral-plant-coordination/active])
+    (:invariant "Every governor decision is recorded as an immutable GovernorDecision object; no decision may be retroactively modified or deleted.")
+    (:meaning "invariant"))
+
+  (class :mineral-plant-coordination/SafetyIncident
+    (:extends [:kotoba/Resource])
+    (:implements [:mineral-plant-coordination/DomainGovernedArtifact])
+    (:primary-key :mineral-plant-coordination/entityId)
+    (:required [:mineral-plant-coordination/entityId :mineral-plant-coordination/incidentType :mineral-plant-coordination/occurredAt :mineral-plant-coordination/severityLevel :mineral-plant-coordination/resolved])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A recorded safety event or near-miss on the plant floor."))
+
+  (relation :mineral-plant-coordination/assignedToTask
+    (:from :mineral-plant-coordination/CrewMember)
+    (:to :mineral-plant-coordination/ProcessingTask)
+    (:foreign-key :mineral-plant-coordination/entityId))
+
+  (relation :mineral-plant-coordination/taskInZone
+    (:from :mineral-plant-coordination/ProcessingTask)
+    (:to :mineral-plant-coordination/PlantZone)
+    (:foreign-key :mineral-plant-coordination/entityId))
+
+  (relation :mineral-plant-coordination/supplyOrderForTask
+    (:from :mineral-plant-coordination/SupplyOrder)
+    (:to :mineral-plant-coordination/ProcessingTask)
+    (:foreign-key :mineral-plant-coordination/entityId))
+
+  (relation :mineral-plant-coordination/governedDecision
+    (:from :mineral-plant-coordination/GovernorDecision)
+    (:to :mineral-plant-coordination/ProcessingTask)
+    (:foreign-key :mineral-plant-coordination/entityId))
+
+  (relation :mineral-plant-coordination/incidentInZone
+    (:from :mineral-plant-coordination/SafetyIncident)
+    (:to :mineral-plant-coordination/PlantZone)
+    (:foreign-key :mineral-plant-coordination/entityId))
+
+  (action :mineral-plant-coordination/assign-crew-to-task
+    (:target :mineral-plant-coordination/ProcessingTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assigns a qualified crew member to a processing task, gated by the governor actor."))
+
+  (action :mineral-plant-coordination/dispatch-supply-order
+    (:target :mineral-plant-coordination/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a supply order as dispatched and triggers logistics tracking."))
+
+  (action :mineral-plant-coordination/record-governor-decision
+    (:target :mineral-plant-coordination/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit entry for a governor gate decision on a plant action."))
+
+  (action :mineral-plant-coordination/log-safety-incident
+    (:target :mineral-plant-coordination/SafetyIncident)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new safety incident or near-miss on the plant floor."))
+
+  (action :mineral-plant-coordination/activate-plant-zone
+    (:target :mineral-plant-coordination/PlantZone)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets a plant zone to active status, enabling task scheduling within it."))
+
+)
