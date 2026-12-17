@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CrewMember } from './CrewMember.js';
-import type { PlantZone } from './PlantZone.js';
-import type { SupplyOrder } from './SupplyOrder.js';
-import type { GovernorDecision } from './GovernorDecision.js';
+import type { Isco8112ConceptNode } from './Isco8112ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,35 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ProcessingTask {
+export namespace Isco8112CrosswalkEdge {
   export type PropertyKeys =
-    | 'completed'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'plannedEnd'
-    | 'plannedStart'
-    | 'taskType'
-    | 'throughputRate'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assignedCrewMembers: $SingleLinkAccessor<CrewMember>;
-    readonly governorDecisions: $SingleLinkAccessor<GovernorDecision>;
-    readonly supplyOrders: $SingleLinkAccessor<SupplyOrder>;
-    readonly zoneTasks: PlantZone.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isco8112ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Completed'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completed: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,15 +58,15 @@ export namespace ProcessingTask {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -80,27 +82,33 @@ export namespace ProcessingTask {
     /**
      *   property status: active
      *
-     *   display name: 'PlannedEnd'
+     *   display name: 'MappingRelation'
      */
-    readonly plannedEnd: $PropType['timestamp'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlannedStart'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly plannedStart: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaskType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly taskType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ThroughputRate'
+     *   display name: 'TargetConceptCode'
      */
-    readonly throughputRate: $PropType['double'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -116,35 +124,35 @@ export namespace ProcessingTask {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ProcessingTask, ProcessingTask.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco8112CrosswalkEdge, Isco8112CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcessingTask.Props = keyof ProcessingTask.Props,
-  > = $Osdk.Instance<ProcessingTask, OPTIONS, K>;
+    K extends keyof Isco8112CrosswalkEdge.Props = keyof Isco8112CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isco8112CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcessingTask.Props = keyof ProcessingTask.Props,
+    K extends keyof Isco8112CrosswalkEdge.Props = keyof Isco8112CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ProcessingTask extends $ObjectTypeDefinition {
+export interface Isco8112CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ProcessingTask';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco8112CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ProcessingTask.ObjectSet;
-    props: ProcessingTask.Props;
-    linksType: ProcessingTask.Links;
-    strictProps: ProcessingTask.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ProcessingTask';
-    description: 'A discrete crushing, grinding, or screening operation scheduled on the plant floor.';
-    displayName: 'Processing Task';
+    objectSet: Isco8112CrosswalkEdge.ObjectSet;
+    props: Isco8112CrosswalkEdge.Props;
+    linksType: Isco8112CrosswalkEdge.Links;
+    strictProps: Isco8112CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isco8112CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISCO-8112 concepts to external registries.';
+    displayName: 'ISCO-8112 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -152,27 +160,30 @@ export interface ProcessingTask extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedCrewMembers: $ObjectMetadata.Link<CrewMember, false>;
-      governorDecisions: $ObjectMetadata.Link<GovernorDecision, false>;
-      supplyOrders: $ObjectMetadata.Link<SupplyOrder, false>;
-      zoneTasks: $ObjectMetadata.Link<PlantZone, true>;
+      sourceConcept: $ObjectMetadata.Link<Isco8112ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Completed'
+       *   display name: 'CanonicalTargetId'
        */
-      completed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,15 +193,15 @@ export interface ProcessingTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,27 +217,33 @@ export interface ProcessingTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PlannedEnd'
+       *   display name: 'MappingRelation'
        */
-      plannedEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlannedStart'
+       *   display name: 'OntologyVerificationState'
        */
-      plannedStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaskType'
+       *   display name: 'RepositoryAnchorId'
        */
-      taskType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ThroughputRate'
+       *   display name: 'TargetConceptCode'
        */
-      throughputRate: $PropertyDef<'double', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,21 +257,21 @@ export interface ProcessingTask extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.ProcessingTask';
+    rid: 'ri.Isco8112CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ProcessingTask = {
+export const Isco8112CrosswalkEdge = {
   type: 'object',
-  apiName: 'ProcessingTask',
+  apiName: 'Isco8112CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ProcessingTask',
+    rid: 'ri.Isco8112CrosswalkEdge',
   },
-} satisfies ProcessingTask & { internalDoNotUseMetadata: { rid: string } } as ProcessingTask;
+} satisfies Isco8112CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isco8112CrosswalkEdge;
